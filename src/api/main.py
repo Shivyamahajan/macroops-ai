@@ -1,3 +1,4 @@
+import os
 from src.analytics.exception_engine import detect_exceptions
 from fastapi import FastAPI
 from fastapi import HTTPException
@@ -59,9 +60,22 @@ def root():
 
 @app.get("/health")
 def health_check():
+    model_exists = os.path.exists("models/sla_model.pkl")
+    knowledge_base_exists = os.path.exists("data/vector_db")
+
     return {
         "status": "healthy",
         "service": "MacroOps AI API",
+        "components": {
+            "api": "available",
+            "sla_model": (
+                "available" if model_exists else "missing"
+            ),
+            "knowledge_base": (
+                "available" if knowledge_base_exists else "missing"
+            ),
+        },
+        "data_scope": "synthetic_historical",
     }
 @app.get("/api/v1/summary")
 def operational_summary(store_id: str = None):

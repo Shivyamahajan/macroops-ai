@@ -53,6 +53,15 @@ def make_kpi(value, metric, unit="%", higher_is_better=False, detail=""):
         "detail": detail,
     }
 
+def get_master_column(master, *column_names):
+    """Return the first available column from supported master schemas."""
+    for column in column_names:
+        if column in master.columns:
+            return master[column]
+
+    raise KeyError(
+        f"None of the expected columns were found: {column_names}"
+    )
 
 def calculate_all_kpis(data, master, store_id=None):
     orders = data["orders"].copy()
@@ -116,14 +125,30 @@ def calculate_all_kpis(data, master, store_id=None):
         late_delays.mean() if not late_delays.empty else float("nan")
     )
 
-    pick_durations = master["picking_pick_duration_minutes"].dropna()
-    assignment_delays = master["delivery_assignment_delay_minutes"].dropna()
+    pick_durations = get_master_column(
+        master,
+        "picking_pick_duration_minutes",
+        "pick_duration_minutes",
+    ).dropna()
 
-    picking_records = master.dropna(subset=["picking_items_missing"])
+    assignment_delays = get_master_column(
+        master,
+        "delivery_assignment_delay_minutes",
+        "assignment_delay_minutes",
+    ).dropna()
+
+    missing_items = get_master_column(
+        master,
+        "picking_items_missing",
+        "items_missing",
+    )
+
+    picking_records = master.loc[missing_items.notna()].copy()
     missing_item_rate = (
-        (picking_records["picking_items_missing"] > 0).mean() * 100
+        (missing_items.loc[picking_records.index] > 0).mean() * 100
         if not picking_records.empty else float("nan")
     )
+    
 
     cancellation_rate = (
         (orders["status"] == "Cancelled").mean() * 100
