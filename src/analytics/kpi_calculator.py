@@ -116,12 +116,12 @@ def calculate_all_kpis(data, master, store_id=None):
         late_delays.mean() if not late_delays.empty else float("nan")
     )
 
-    pick_durations = master["pick_duration_minutes"].dropna()
-    assignment_delays = master["assignment_delay_minutes"].dropna()
+    pick_durations = master["picking_pick_duration_minutes"].dropna()
+    assignment_delays = master["delivery_assignment_delay_minutes"].dropna()
 
-    picking_records = master.dropna(subset=["items_missing"])
+    picking_records = master.dropna(subset=["picking_items_missing"])
     missing_item_rate = (
-        (picking_records["items_missing"] > 0).mean() * 100
+        (picking_records["picking_items_missing"] > 0).mean() * 100
         if not picking_records.empty else float("nan")
     )
 
