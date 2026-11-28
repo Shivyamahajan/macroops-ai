@@ -89,25 +89,30 @@ Invalid store IDs return HTTP 404.
 
 **GET** `/api/v1/at-risk-orders`
 
-Returns historical orders ranked by predicted SLA breach risk.
+Returns historical orders ranked by predicted SLA breach risk using the trained SLA prediction model.
 
-Query parameter:
-- `n` (optional): Number of orders to return. Default: 5. Allowed range: 1–100.
+Query parameters:
+- `limit` (optional): Number of orders to return. Default: 20. Allowed range: 1–200.
+- `store_id` (optional): Filter results by store identifier, e.g. ST044.
 
-Example:
+Examples:
 
-`GET /api/v1/at-risk-orders?n=10`
+`GET /api/v1/at-risk-orders?limit=5`
+
+`GET /api/v1/at-risk-orders?store_id=ST044&limit=5`
 
 Returns:
-- Historical order information
-- Risk probabilities
-- Risk tiers
-- Prediction message
-- Model source
+- Order ID
+- Store ID
+- Risk probability
+- Risk tier
+- Data scope and demonstration mode
 
-Uses the trained SLA prediction model (`models/sla_model.pkl`).
+Predictions are generated from the historical test-period dataset (up to 5,000 test records) and sorted by descending risk probability.
 
-Invalid limits return HTTP 400.
+Invalid store IDs return HTTP 404. Invalid limits return HTTP 422.
+
+The endpoint uses the trained SLA prediction model (`models/sla_model.pkl`). Scored results are cached for reuse during the API process.
 
 ### 3.4 Exception Management
 
@@ -141,7 +146,7 @@ Invalid filters return HTTP 400.
 
 **POST** `/api/v1/copilot`
 
-Accepts natural-language questions about operational performance.
+Accepts natural-language questions about operational performance and operational procedures.
 
 Request body:
 
@@ -150,6 +155,11 @@ Request body:
   "question": "What is the overall SLA breach rate?"
 }
 ```
+
+Question validation:
+- Minimum length: 3 characters.
+- Maximum length: 500 characters.
+- Invalid or empty questions return HTTP 422.
 
 Example response:
 
@@ -162,7 +172,7 @@ Example response:
   "intent": "breach",
   "mode": "data",
   "sources": ["orders.csv (sla_breached)"],
-  "latency_ms": 923.33,
+  "latency_ms": 1408.27,
   "data": []
 }
 ```
@@ -177,7 +187,11 @@ Supported capabilities:
 - SOP-based procedural questions
 - Follow-up questions using store context
 
-The response includes the detected intent, execution mode, source references, response time, and optional tabular data.
+For procedural questions, the Copilot routes requests to the SOP Assistant and returns `mode: "sop"`. Analytical questions use deterministic data tools and return `mode: "data"`.
+
+The response includes the answer, detected intent when applicable, execution mode, source references, response time, and optional tabular data.
+
+The Copilot instance is cached and reused across requests. Follow-up context is shared within the demonstration API process.
 
 ### 3.6 SOP Assistant
 
@@ -193,23 +207,39 @@ Request body:
 }
 ```
 
+Question validation:
+- Minimum length: 3 characters.
+- Maximum length: 500 characters.
+- Invalid or empty questions return HTTP 422.
+
 Returns:
-- Generated procedural answer
-- Execution mode
+- Original question
+- Generated or retrieval-based procedural answer
+- Execution mode (`generated`, `retrieval_only`, or `no_match`)
 - Retrieved SOP source documents
-- Response time
+- Response time in milliseconds
+- Data scope
 
 The assistant uses ChromaDB retrieval and the locally hosted Qwen2.5 model through Ollama.
+
+If no relevant procedure is found, the assistant returns:
+
+`No matching procedure found in the SOPs.`
+
+The assistant is initialized lazily and cached for reuse across requests. Model initialization can increase the latency of the first request.
 
 ## 4. Error Handling
 
 | HTTP status | Meaning |
 |---|---|
 | 200 | Request successful |
-| 400 | Invalid query parameter or empty question |
+| 400 | Invalid query parameter or request condition |
 | 404 | Requested store not found |
-| 422 | Request validation failed |
+| 422 | Request validation failed, including invalid limits or question length |
 | 500 | Internal server or processing error |
+| 503 | Required SLA model or SOP knowledge base unavailable |
+
+FastAPI and Pydantic validate query parameters and request bodies automatically. Error responses include details describing the validation failure.
 
 ## 5. Architecture
 
@@ -227,25 +257,35 @@ The Copilot and SOP assistant are initialized lazily and reused across requests.
 
 ## 6. Testing
 
-The following tests were performed:
+The following API scenarios were tested using PowerShell requests and the interactive Swagger UI:
 
+**Health and operational endpoints**
 - API health check
 - Operational summary for all stores
 - Store-specific KPI summary
 - Invalid store ID handling
-- At-risk order retrieval
-- Invalid at-risk order limit
 - Exception retrieval
 - Severity filtering
 - Store filtering
 - Invalid severity handling
-- Copilot analytical question
-- Copilot procedural question
-- Standalone SOP question
-- Empty-question validation
-- Swagger UI route verification
 
-All tested scenarios returned the expected responses.
+**SLA risk endpoint**
+- Retrieval of top five highest-risk orders
+- Store-specific risk filtering (ST044)
+- Invalid store ID handling (404)
+- Invalid limit validation (422)
+
+**AI Copilot endpoint**
+- Analytical SLA breach question
+- SOP-based procedural question
+- Response structure, intent, mode, sources, and latency
+
+**SOP Assistant endpoint**
+- Inventory discrepancy procedure retrieval
+- Unsupported question handling (`no_match`)
+- Empty-question validation (422)
+
+All scenarios listed above were tested successfully. The SLA risk, Copilot, and SOP endpoint checks were performed against synthetic historical demonstration data.
 
 ## 7. Limitations
 

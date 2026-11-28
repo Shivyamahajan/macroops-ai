@@ -1,10 +1,11 @@
 import os
+from functools import lru_cache
+from typing import Optional
+
 from src.analytics.exception_engine import detect_exceptions
-from fastapi import FastAPI
-from fastapi import HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from src.analytics.load_data import load_all, load_master
 from src.analytics.kpi_calculator import calculate_all_kpis
-from src.ai.copilot_tools import at_risk_orders
 from pydantic import BaseModel, Field
 from src.ai.copilot import OperationsCopilot
 from src.ai.rag_pipeline import SOPAssistant
@@ -22,22 +23,30 @@ app = FastAPI(
 # Shared application data
 DATA = None
 MASTER = None
-# Shared AI Copilot instance
-COPILOT = None
-
-
 class CopilotRequest(BaseModel):
-    question: str = Field(..., min_length=1, max_length=2000)
+    question: str = Field(..., min_length=3, max_length=500)
 
 
-def get_copilot():
-    global COPILOT
+@lru_cache(maxsize=1)
+def sop():
+    try:
+        return SOPAssistant()
+    except Exception:
+        return None
 
-    if COPILOT is None:
-        sop_assistant = SOPAssistant()
-        COPILOT = OperationsCopilot(sop_assistant=sop_assistant)
 
-    return COPILOT
+@lru_cache(maxsize=1)
+def copilot():
+    return OperationsCopilot(sop())
+
+
+@lru_cache(maxsize=1)
+def scored_orders():
+    from src.ai.feature_engineering import build_ml_table, time_split
+    from src.ai.sla_predictor import SLAPredictor
+    table, _ = build_ml_table(load_master())
+    _, _, test = time_split(table)
+    return SLAPredictor().score(test.tail(5000))
 
 
 @app.on_event("startup")
@@ -48,6 +57,18 @@ def load_application_data():
     MASTER = load_master()
 
     print("MacroOps AI datasets loaded successfully.")
+
+def check_store(store_id: Optional[str] = None):
+    if store_id is None:
+        return
+
+    available_stores = DATA["orders"]["store_id"].astype(str).str.upper()
+
+    if store_id.upper() not in available_stores.values:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Store {store_id} not found.",
+        )
 
 @app.get("/")
 def root():
@@ -104,28 +125,49 @@ def operational_summary(store_id: str = None):
             detail=str(e),
         )
 @app.get("/api/v1/at-risk-orders")
-def get_at_risk_orders(n: int = 5):
-    if n < 1 or n > 100:
-        raise HTTPException(
-            status_code=400,
-            detail="n must be between 1 and 100.",
-        )
+@app.get("/api/v1/at-risk-orders")
+def get_at_risk_orders(
+    store_id: Optional[str] = None,
+    limit: int = Query(20, ge=1, le=200),
+):
+    check_store(store_id)
 
     try:
-        result = at_risk_orders(n=n)
+        scored = scored_orders()
 
-        table = result["table"]
+        if store_id:
+            scored = scored[
+                scored["store_id"].astype(str).str.upper()
+                == store_id.upper()
+            ]
+
+        columns = [
+            "order_id",
+            "store_id",
+            "risk_probability",
+            "risk_tier",
+        ]
 
         return {
             "status": "success",
+            "mode": "demonstration (historical test-period orders)",
             "data_scope": "synthetic_historical",
-            "message": result["text"],
-            "orders": (
-                table.to_dict(orient="records")
-                if table is not None else []
+            "items": (
+                scored.sort_values(
+                    "risk_probability",
+                    ascending=False,
+                )
+                .head(limit)[columns]
+                .round(4)
+                .to_dict(orient="records")
             ),
-            "source": result["source"],
         }
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail="SLA model not trained.",
+        )
 
     except Exception as e:
         raise HTTPException(
@@ -190,16 +232,8 @@ def get_exceptions(
 def ask_copilot(request: CopilotRequest):
     question = request.question.strip()
 
-    if not question:
-        raise HTTPException(
-            status_code=400,
-            detail="Question cannot be empty.",
-        )
-
     try:
-        copilot = get_copilot()
-        result = copilot.ask(question)
-
+        result = copilot().ask(question)
         table = result.get("table")
 
         return {
@@ -226,15 +260,16 @@ def ask_copilot(request: CopilotRequest):
 def ask_sop(request: CopilotRequest):
     question = request.question.strip()
 
-    if not question:
+    assistant = sop()
+
+    if assistant is None:
         raise HTTPException(
-            status_code=400,
-            detail="Question cannot be empty.",
+            status_code=503,
+            detail="Knowledge base not built.",
         )
 
     try:
-        copilot = get_copilot()
-        result = copilot.sop.ask(question)
+        result = assistant.ask(question)
 
         return {
             "status": "success",
