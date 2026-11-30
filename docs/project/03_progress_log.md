@@ -284,3 +284,13 @@ Updated every working day.
 * Created `docs/technical/fastapi_documentation.md` covering endpoints, architecture, testing, and limitations.
 * Confirmed that API responses use synthetic historical demonstration data rather than live operational feeds.
 
+**Nov 11: API Automated Testing and Integration Verification**
+
+* Created `tests/test_api.py` with eight automated API tests using FastAPI TestClient and Pytest.
+* Tested API health, operational summary, unknown store handling, exception retrieval, historical SLA at-risk orders, Copilot responses, empty-question validation, and unsupported SOP queries.
+* Identified and resolved a test initialization issue by configuring a pytest fixture to trigger the FastAPI application startup lifecycle.
+* Executed the complete test suite successfully: 8 passed, 0 failed.
+* Saved automated test execution output in `reports/pytest_results.txt`.
+* Independently calculated SLA breach rate, average picking duration, and average rider assignment delay using the original CSV datasets and pandas.
+* Verified KPI consistency against the established API and dashboard figures: 89.67% SLA breach rate, 13.03 minutes average picking duration, and 8.17 minutes average assignment delay.
+* Updated `docs/technical/fastapi_documentation.md` with automated test results and independent KPI verification (test case D-01).

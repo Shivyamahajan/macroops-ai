@@ -257,35 +257,56 @@ The Copilot and SOP assistant are initialized lazily and reused across requests.
 
 ## 6. Testing
 
-The following API scenarios were tested using PowerShell requests and the interactive Swagger UI:
+The API was tested using PowerShell requests, the interactive Swagger UI, and automated tests using Pytest.
 
-**Health and operational endpoints**
-- API health check
-- Operational summary for all stores
-- Store-specific KPI summary
-- Invalid store ID handling
-- Exception retrieval
-- Severity filtering
-- Store filtering
-- Invalid severity handling
+**Automated API tests**
 
-**SLA risk endpoint**
-- Retrieval of top five highest-risk orders
-- Store-specific risk filtering (ST044)
-- Invalid store ID handling (404)
-- Invalid limit validation (422)
+Eight automated tests were executed using FastAPI TestClient:
 
-**AI Copilot endpoint**
-- Analytical SLA breach question
-- SOP-based procedural question
-- Response structure, intent, mode, sources, and latency
+| Test scenario | Result |
+|---|---|
+| Health check | Passed |
+| Operational summary KPI response | Passed |
+| Unknown store returns 404 | Passed |
+| Exception retrieval and limit | Passed |
+| At-risk order count | Passed |
+| Copilot SLA breach question | Passed |
+| Empty Copilot question returns 422 | Passed |
+| Unsupported SOP question returns `no_match` | Passed |
 
-**SOP Assistant endpoint**
-- Inventory discrepancy procedure retrieval
-- Unsupported question handling (`no_match`)
-- Empty-question validation (422)
+**Test execution summary:**
+- Total tests: 8
+- Passed: 8
+- Failed: 0
+- Test framework: Pytest 9.2.0
+- Results saved in `reports/pytest_results.txt`
 
-All scenarios listed above were tested successfully. The SLA risk, Copilot, and SOP endpoint checks were performed against synthetic historical demonstration data.
+**Independent KPI verification — Test case D-01**
+
+KPI values were independently calculated from the original CSV datasets using pandas and compared with the API and dashboard figures.
+
+| KPI | Independent calculation | API/dashboard value | Result |
+|---|---:|---:|---|
+| SLA breach rate | 89.67% | 89.7% | Match |
+| Average pick duration | 13.03 min | 13.03 min | Match |
+| Average assignment delay | 8.17 min | 8.17 min | Match |
+
+The independent calculations matched the previously established API and dashboard values, confirming consistency across the three KPIs.
+
+**Additional API checks**
+
+- Store-specific KPI summary and invalid store handling
+- Exception severity and store filtering
+- Invalid limit validation
+- Store-specific SLA risk filtering
+- Copilot analytical and procedural questions
+- SOP inventory discrepancy retrieval
+- Unsupported SOP question handling
+- Empty-question validation
+
+All eight automated tests passed. The independent KPI comparison also matched the expected project figures.
+
+The API tests use synthetic historical demonstration data. Automated test output is retained in `reports/pytest_results.txt`.
 
 ## 7. Limitations
 
