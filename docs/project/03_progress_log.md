@@ -1,4 +1,4 @@
-# Progress Log — MacroOps AI
+﻿# Progress Log — MacroOps AI
 
 **Author:** Shivya
 
@@ -241,72 +241,46 @@ Updated every working day.
 * Added deterministic rider delay procedure responses and damaged-item safety safeguards.
 * Tested supported procedural questions and unrelated questions.
 
-**Nov 7–13: AI Operations Copilot**
+## Week 8: API Development, Testing and Integration (November 9–13, 2026)
 
-* Developed 11 deterministic Pandas-based operational tools in `src/ai/copilot_tools.py`.
-* Implemented intent detection and query routing in `src/ai/copilot.py`.
-* Integrated operational queries for SLA breaches, store performance, picking delays, rider assignment, stockouts, inventory accuracy, workload, exceptions, at-risk orders, and store summaries.
-* Added SOP question routing and follow-up handling.
-* Tested numerical outputs against the underlying operational datasets.
+### November 9 — API Foundation
+- Established the FastAPI backend in `src/api/main.py`.
+- Implemented the health check, operational KPI summary, and operational exceptions endpoints.
+- Added store-level filtering and API error handling.
+- Verified API KPI calculations against the dashboard.
 
-**Nov 14–18: Dashboard Integration**
+### November 10 — SLA Risk and GenAI API Integration
+- Implemented the historical SLA at-risk orders endpoint.
+- Integrated the SOP Assistant and Operations Copilot through dedicated API endpoints.
+- Added Pydantic request validation and cached application components.
+- Documented endpoint behaviour and tested successful and unsuccessful requests.
 
-* Developed the AI Operations Copilot dashboard page in `src/app/pages/page_05_copilot.py`.
-* Developed the SOP Assistant dashboard page in `src/app/pages/page_06_sop.py`.
-* Integrated both pages into the main Streamlit navigation.
-* Tested generated responses and deterministic operational answers.
-* Verified retrieval-only fallback functionality.
+### November 11 — Automated API Testing
+- Created `tests/test_api.py` with eight automated API tests using FastAPI TestClient and pytest.
+- Verified all eight tests passed with zero failures.
+- Independently calculated operational KPIs using pandas and compared them against API results.
+- Saved test execution output in `reports/pytest_results.txt`.
 
-**Nov 19–20: GenAI Evaluation and Documentation**
+### November 12 — End-to-End Integration and Defect Resolution
+- Completed integration testing across all six Streamlit dashboard pages and FastAPI endpoints.
+- Implemented a shared global store filter across dashboard pages.
+- Tested eight Copilot data questions, store-specific follow-ups, and four SOP procedures.
+- Verified retrieval-only fallback when Ollama was unavailable.
+- Logged four integration defects and resolved all four (DEF-01 to DEF-04).
+- Standardized the SLA breach KPI definition across dashboard, API, and Copilot.
+- Re-ran the automated API suite successfully: eight passed, zero failed.
 
-* Created a 60-question evaluation dataset containing 30 SOP questions and 30 operational data questions.
-* Implemented the evaluation runner in `src/ai/evaluate_genai.py`.
-* Recorded answers, execution modes, sources, retrieval information, and response latency.
-* Manually reviewed and graded all 60 evaluation responses.
-* Achieved 93.3% answer accuracy, 96.7% groundedness, and a 3.3% hallucination rate.
-* Achieved 96.7% SOP retrieval relevance and a mean response time of 4.9 seconds.
-* Met all five specified evaluation targets.
-* Documented the GenAI architecture, technology stack, configuration, design decisions, evaluation results, limitations, and future improvements in `docs/technical/genai_documentation.md`.
-* Recorded the FR-016 scope deviation regarding unavailable live rider availability data.
+### November 13 — Test Plan and API Documentation
+- Created `docs/testing/test_plan.md` covering dashboard, API, data, GenAI, and error-handling tests.
+- Created `docs/technical/api_documentation.md` documenting API routes, request formats, response structures, error codes, and limitations.
+- Captured the FastAPI Swagger UI screenshot at `reports/screenshots/macroops_api_swagger.png`.
+- Prepared the project documentation for the upcoming GenAI evaluation and user acceptance testing phase.
 
-**Nov 26: FastAPI Backend Development**
+**Week 8 Summary:**
+- Six functional API endpoints implemented, plus the root route.
+- Eight automated API tests passing.
+- Four integration defects logged and fixed.
+- End-to-end dashboard and API integration verified.
+- API documentation, test plan, and Swagger UI screenshot prepared.
 
-* Created the FastAPI application in `src/api/main.py`.
-* Configured Uvicorn and integrated application data loading.
-* Implemented the operational summary endpoint (`GET /api/v1/summary`) with optional store-level filtering.
-* Implemented the historical SLA at-risk orders endpoint (`GET /api/v1/at-risk-orders`) using the trained prediction model.
-* Implemented the exception management endpoint (`GET /api/v1/exceptions`) with severity and store filters.
-* Implemented the AI Operations Copilot endpoint (`POST /api/v1/copilot`) for analytical and SOP-based natural-language questions.
-* Implemented the standalone SOP Assistant endpoint (`POST /api/v1/sop`).
-* Added request validation, error handling, and reusable Copilot/SOP assistant initialization.
-* Verified all five API endpoints, health checks, route registration, and important validation scenarios.
-* Verified interactive Swagger UI documentation and alternative ReDoc availability.
-* Created `docs/technical/fastapi_documentation.md` covering endpoints, architecture, testing, and limitations.
-* Confirmed that API responses use synthetic historical demonstration data rather than live operational feeds.
-
-**Nov 11: API Automated Testing and Integration Verification**
-
-* Created `tests/test_api.py` with eight automated API tests using FastAPI TestClient and Pytest.
-* Tested API health, operational summary, unknown store handling, exception retrieval, historical SLA at-risk orders, Copilot responses, empty-question validation, and unsupported SOP queries.
-* Identified and resolved a test initialization issue by configuring a pytest fixture to trigger the FastAPI application startup lifecycle.
-* Executed the complete test suite successfully: 8 passed, 0 failed.
-* Saved automated test execution output in `reports/pytest_results.txt`.
-* Independently calculated SLA breach rate, average picking duration, and average rider assignment delay using the original CSV datasets and pandas.
-* Verified KPI consistency against the established API and dashboard figures: 89.67% SLA breach rate, 13.03 minutes average picking duration, and 8.17 minutes average assignment delay.
-* Updated `docs/technical/fastapi_documentation.md` with automated test results and independent KPI verification (test case D-01).
-
-### Nov 12: End-to-End Integration Testing and Defect Resolution
-
-* Completed the integration walkthrough across all six Streamlit dashboard pages and the FastAPI backend.
-* Implemented a shared global store filter and verified consistent filtering across dashboard pages.
-* Verified dashboard and API KPI consistency for all stores and ST044.
-* Tested eight Copilot data questions, store-specific follow-ups, and four SOP procedures.
-* Verified the SOP retrieval-only fallback by temporarily stopping Ollama.
-* Created `docs/testing/defect_log.md` and documented integration defects.
-* Resolved DEF-02: Store-wise operational exception ranking.
-* Resolved DEF-03: High-risk SLA order count.
-* Resolved DEF-04: Standardized SLA breach calculations and introduced a separate late delivery rate.
-* Independently verified the updated KPI calculations against the original datasets.
-* Updated `docs/technical/fastapi_documentation.md` with KPI definitions and verification results.
-
-**Integration scope:** Synthetic historical demonstration data. The SLA risk monitor does not represent live predictions.
+**Data and deployment scope:** The platform uses synthetic historical demonstration data. SLA risk scores are generated from held-out historical test-period orders, not live operational data.
