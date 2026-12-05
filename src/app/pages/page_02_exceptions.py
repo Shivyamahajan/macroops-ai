@@ -99,6 +99,15 @@ elif available_stores:
         ~filtered["store_id"].astype(str).isin(available_stores)
     ]
 
+global_store = st.session_state.get(
+    "global_store_filter", "All Stores"
+)
+
+if global_store != "All Stores":
+    filtered = filtered[
+        filtered["store_id"].astype(str) == global_store
+    ]
+
 if search_text.strip():
     search_mask = (
         filtered.astype(str)

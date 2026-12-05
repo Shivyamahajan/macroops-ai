@@ -21,6 +21,26 @@ st.set_page_config(
     layout="wide",
 )
 
+@st.cache_data(ttl=300)
+def get_store_options():
+    from src.analytics.load_data import load_all
+
+    data = load_all()
+    stores = sorted(
+        data["orders"]["store_id"].dropna().astype(str).unique()
+    )
+    return ["All Stores"] + stores
+
+
+st.sidebar.header("Global Filters")
+
+st.sidebar.selectbox(
+    "Store Filter",
+    options=get_store_options(),
+    index=0,
+    key="global_store_filter",
+)
+
 overview_page = st.Page(
     str(APP_DIR / "pages" / "page_01_overview.py"),
     title="Operations Overview",

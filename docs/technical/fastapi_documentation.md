@@ -62,6 +62,14 @@ Example response:
 
 Returns operational KPIs across all stores or for a selected store.
 
+**SLA KPI definitions:**
+
+- `sla_breach_rate`: Percentage of all orders with `sla_breached = True`. This includes all order statuses, including delivered, cancelled, and failed orders.
+- `late_delivery_rate`: Percentage of late deliveries among delivered orders only (`Delivered_Late / (Delivered_Late + Delivered_On_Time)`).
+- `on_time_delivery_rate`: Percentage of on-time deliveries among delivered orders only.
+
+These metrics use different denominators and should not be interpreted as interchangeable.
+
 Query parameter:
 - `store_id` (optional): Store identifier, e.g. ST044.
 
@@ -287,11 +295,12 @@ KPI values were independently calculated from the original CSV datasets using pa
 
 | KPI | Independent calculation | API/dashboard value | Result |
 |---|---:|---:|---|
-| SLA breach rate | 89.67% | 89.7% | Match |
+| SLA breach rate (all orders) | 89.67% | 89.67% | Match |
+| Late delivery rate (delivered orders only) | 89.68% | 89.68% | Match |
 | Average pick duration | 13.03 min | 13.03 min | Match |
 | Average assignment delay | 8.17 min | 8.17 min | Match |
 
-The independent calculations matched the previously established API and dashboard values, confirming consistency across the three KPIs.
+The SLA breach rate uses the `sla_breached` flag across all orders, while the late delivery rate considers only delivered orders. Both metrics were independently verified for all stores and the ST044 store filter. The API and dashboard use the same KPI calculation logic.
 
 **Additional API checks**
 

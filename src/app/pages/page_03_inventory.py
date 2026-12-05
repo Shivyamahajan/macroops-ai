@@ -300,4 +300,11 @@ def render(store_id: str = None):
     )
     st.plotly_chart(fig_sku, use_container_width=True)
 
-render()
+selected_store = st.session_state.get(
+    "global_store_filter", "All Stores"
+)
+
+render(
+    store_id=None if selected_store == "All Stores"
+    else selected_store
+)

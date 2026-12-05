@@ -74,4 +74,11 @@ def render(store_id: str = None):
     st.session_state.cop_msgs.append(
         {'role': 'assistant', 'content': r['answer'],
          'table': r['table'], 'caption': cap})
-render()
+selected_store = st.session_state.get(
+    "global_store_filter", "All Stores"
+)
+
+render(
+    store_id=None if selected_store == "All Stores"
+    else selected_store
+)

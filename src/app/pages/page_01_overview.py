@@ -373,4 +373,11 @@ def render(store_id=None):
     except (ImportError, KeyError, ValueError) as exc:
         st.warning(f"Root-cause insights could not be loaded: {exc}")
 
-render()
+selected_store = st.session_state.get(
+    "global_store_filter", "All Stores"
+)
+
+render(
+    store_id=None if selected_store == "All Stores"
+    else selected_store
+)

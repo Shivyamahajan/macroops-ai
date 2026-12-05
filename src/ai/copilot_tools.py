@@ -121,6 +121,38 @@ def low_inventory_stores(n=5, **_):
                 f"{t.iloc[0]['avg_accuracy_pct']}%.",
                 t, 'inventory.csv (inventory_accuracy_pct)')
 
+def high_risk_order_count(**_):
+    try:
+        from src.analytics.load_data import load_master
+        from src.ai.feature_engineering import build_ml_table, time_split
+        from src.ai.sla_predictor import SLAPredictor
+
+        table, _f = build_ml_table(load_master())
+        _a, _b, test = time_split(table)
+        sc = SLAPredictor().score(test.tail(5000))
+
+        high_count = int((sc['risk_tier'] == 'High').sum())
+
+        counts = (
+            sc['risk_tier']
+            .value_counts()
+            .reindex(['High', 'Medium', 'Low'], fill_value=0)
+            .rename_axis('risk_tier')
+            .reset_index(name='order_count')
+        )
+
+        return _res(
+            f"{high_count:,} of {len(sc):,} historical test-period "
+            f"orders are classified as High risk of SLA breach.",
+            counts,
+            'sla_model.pkl (historical demonstration)'
+        )
+
+    except Exception as e:
+        return _res(
+            f"The SLA risk model is not available ({e}).",
+            source='sla_model.pkl'
+        )
 
 def overloaded_stores(n=5, **_):
     w = data()['workforce']
@@ -165,6 +197,33 @@ def exception_counts(store=None, **_):
         f"({high:,} high/critical, {medium:,} medium severity). "
         f"Most common categories: {top_categories}.",
         t if not t.empty else None,
+        'exception_engine (rule-based)'
+    )
+
+def stores_by_exceptions(n=5, **_):
+    from src.analytics.exception_engine import detect_exceptions
+
+    ex = detect_exceptions(limit=10**7)
+
+    # Exclude records without a valid store ID
+    ex = ex[ex['store_id'].notna()]
+    ex = ex[ex['store_id'].astype(str).str.upper() != 'N/A']
+
+    t = (
+        ex.groupby('store_id')
+        .agg(
+            exception_count=('exception_id', 'count'),
+            high_critical=('severity',
+                           lambda x: x.isin(['High', 'Critical']).sum())
+        )
+        .sort_values('exception_count', ascending=False)
+        .head(n)
+        .reset_index()
+    )
+
+    return _res(
+        f"Top {n} stores by operational exception count:",
+        t,
         'exception_engine (rule-based)'
     )
 

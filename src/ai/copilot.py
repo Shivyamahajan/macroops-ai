@@ -13,8 +13,10 @@ from src.ai import copilot_tools as T
 
 # Order matters: more specific patterns first.
 INTENTS = [
-    ('at_risk',       r'at risk|risk of|likely to (breach|miss)|predicted|risky', T.at_risk_orders),
-    ('exceptions',    r'exception', T.exception_counts),
+    ('high_risk_count', r'how many.{0,30}(orders?|deliveries?).{0,30}(high|risk)|count of.{0,30}(high.?risk|high risk)', T.high_risk_order_count),
+    ('at_risk', r'at risk|risk of|likely to (breach|miss)|predicted|risky', T.at_risk_orders),
+    ('store_exceptions', r'(which|what|top|highest|most).{0,40}stores?.{0,40}(operational )?exceptions?|exceptions?.{0,40}(by store|per store)', T.stores_by_exceptions),
+    ('exceptions', r'exception', T.exception_counts),
     ('stockouts', r'stock.?out|out of stock|zero available inventory|zero inventory|no available inventory|completely out', T.stockouts),    ('slow_pickers',  r'(slow|worst|slowest|longest|highest).{0,30}picker|picker.{0,30}(slow|worst|longest|highest)|picker.{0,20}(picking )?times?.{0,20}(highest|longest)', T.slowest_pickers),
     ('avg_pick', r'average.{0,20}pick(ing)?.{0,20}(time|duration)|average.{0,20}(time|duration).{0,30}pick(ing)?|pick(ing)?.{0,15}(time|duration)|how long.{0,15}pick|how many minutes.{0,20}pick', T.avg_pick),    ('inv_stores',    r'inventory.{0,20}accuracy|accuracy.{0,20}inventory|lowest accuracy', T.low_inventory_stores),
     ('assignment', r'assignment|rider.{0,30}(delay|wait|assign)|delay.{0,30}rider|ready.{0,30}rider', T.assignment_delay),

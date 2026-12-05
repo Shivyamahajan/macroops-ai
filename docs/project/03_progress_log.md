@@ -294,3 +294,19 @@ Updated every working day.
 * Independently calculated SLA breach rate, average picking duration, and average rider assignment delay using the original CSV datasets and pandas.
 * Verified KPI consistency against the established API and dashboard figures: 89.67% SLA breach rate, 13.03 minutes average picking duration, and 8.17 minutes average assignment delay.
 * Updated `docs/technical/fastapi_documentation.md` with automated test results and independent KPI verification (test case D-01).
+
+### Nov 12: End-to-End Integration Testing and Defect Resolution
+
+* Completed the integration walkthrough across all six Streamlit dashboard pages and the FastAPI backend.
+* Implemented a shared global store filter and verified consistent filtering across dashboard pages.
+* Verified dashboard and API KPI consistency for all stores and ST044.
+* Tested eight Copilot data questions, store-specific follow-ups, and four SOP procedures.
+* Verified the SOP retrieval-only fallback by temporarily stopping Ollama.
+* Created `docs/testing/defect_log.md` and documented integration defects.
+* Resolved DEF-02: Store-wise operational exception ranking.
+* Resolved DEF-03: High-risk SLA order count.
+* Resolved DEF-04: Standardized SLA breach calculations and introduced a separate late delivery rate.
+* Independently verified the updated KPI calculations against the original datasets.
+* Updated `docs/technical/fastapi_documentation.md` with KPI definitions and verification results.
+
+**Integration scope:** Synthetic historical demonstration data. The SLA risk monitor does not represent live predictions.

@@ -56,4 +56,11 @@ def render(store_id: str = None):
                     st.markdown(f"**{p['source']}** "
                                 f"(distance {p['distance']:.2f})")
                     st.text(p['text'])
-render()
+selected_store = st.session_state.get(
+    "global_store_filter", "All Stores"
+)
+
+render(
+    store_id=None if selected_store == "All Stores"
+    else selected_store
+)

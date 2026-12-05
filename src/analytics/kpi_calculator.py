@@ -10,6 +10,7 @@ from src.analytics.create_master_dataset import build_master_dataset
 
 THRESHOLDS = {
     "sla_breach_rate": {"good": 5, "warning": 15},
+    "late_delivery_rate": {"good": 5, "warning": 15},
     "on_time_delivery_rate": {"good": 95, "warning": 85},
     "avg_delay_minutes": {"good": 5, "warning": 10},
     "avg_pick_duration": {"good": 10, "warning": 20},
@@ -107,10 +108,18 @@ def calculate_all_kpis(data, master, store_id=None):
     total_orders = len(orders)
     delivered_count = len(delivered)
 
+    # SLA breach rate includes all orders, including cancelled and failed.
     breach_rate = (
+        orders["sla_breached"].mean() * 100
+        if total_orders else float("nan")
+    )
+
+    # Late delivery rate considers delivered orders only.
+    late_delivery_rate = (
         len(late_delivered) / delivered_count * 100
         if delivered_count else float("nan")
     )
+
     on_time_rate = (
         len(on_time_delivered) / delivered_count * 100
         if delivered_count else float("nan")
@@ -186,8 +195,12 @@ def calculate_all_kpis(data, master, store_id=None):
             "status": "N/A",
             "detail": "Delivered late plus delivered on time.",
         },
-        "sla_breach_rate": make_kpi(
+                "sla_breach_rate": make_kpi(
             breach_rate, "sla_breach_rate",
+            detail=f"{int(orders['sla_breached'].sum()):,} breached / {total_orders:,} total orders.",
+        ),
+        "late_delivery_rate": make_kpi(
+            late_delivery_rate, "late_delivery_rate",
             detail=f"{len(late_delivered):,} late / {delivered_count:,} delivered orders.",
         ),
         "on_time_delivery_rate": make_kpi(
