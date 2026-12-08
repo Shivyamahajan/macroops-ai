@@ -80,9 +80,9 @@ class OperationsCopilot:
                 return name, fn
         return None, None
 
-    def ask(self, question: str) -> dict:
+    def ask(self, question: str, store_filter: str = None) -> dict:
         t0 = time.perf_counter()
-        store = _extract_store(question)
+        store = _extract_store(question) or store_filter
         n = _extract_n(question)
         name, fn = self._route(question)
 

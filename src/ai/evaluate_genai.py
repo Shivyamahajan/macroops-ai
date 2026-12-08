@@ -1,17 +1,16 @@
 
 """
 GenAI evaluation harness — MacroOps AI
-Author: Shivya | November 2026
 
-Step 1:  python src/ai/evaluate_genai.py run
-         -> runs all questions and saves reports/genai_eval_raw.csv
+Development:
+    python src/ai/evaluate_genai.py run-dev
+    python src/ai/evaluate_genai.py score-dev
 
-Step 2:  Grade the answers manually:
-         correct      answer is factually right (1/0)
-         grounded     claims are supported by the source (1/0)
-         hallucinated answer contains unsupported information (1/0)
+Held-out test:
+    python src/ai/evaluate_genai.py run-test
+    python src/ai/evaluate_genai.py score-test
 
-Step 3:  python src/ai/evaluate_genai.py score
+The original genai_eval_raw.csv is not overwritten.
 """
 
 import sys
@@ -20,31 +19,54 @@ import pandas as pd
 sys.path.append('.')
 
 Q_FILE = 'tests/genai_eval_questions.csv'
-RAW = 'reports/genai_eval_raw.csv'
+
+FILES = {
+    'dev': 'reports/genai_eval_dev_raw.csv',
+    'test': 'reports/genai_eval_test_raw.csv'
+}
 
 
-def run():
+def run(split):
     from src.ai.rag_pipeline import SOPAssistant
     from src.ai.copilot import OperationsCopilot
 
+    qs = pd.read_csv(Q_FILE).fillna('')
+
+    if 'split' not in qs.columns:
+        raise ValueError("Question CSV must contain a 'split' column.")
+
+    qs = qs[qs['split'].str.lower() == split].copy()
+
+    if qs.empty:
+        raise ValueError(f"No questions found for split: {split}")
+
+    output = FILES[split]
+
+    import os
+    if os.path.exists(output):
+        raise FileExistsError(
+            f"{output} already exists. Back it up or rename it before rerunning."
+        )
+
     sop = SOPAssistant()
     cop = OperationsCopilot(sop)
-
-    qs = pd.read_csv(Q_FILE).fillna('')
     rows = []
+
+    print(f"\nRunning {len(qs)} {split.upper()} questions...\n")
 
     for _, q in qs.iterrows():
         if q['type'] == 'sop':
             r = sop.ask(q['question'])
 
+            expected = q['expected_source']
             hit = (
-                q['expected_source'] in r['sources']
-                if q['expected_source'] != 'NONE'
+                expected in r['sources']
+                if expected and expected != 'NONE'
                 else r['mode'] == 'no_match'
             )
 
             rows.append({
-                **q,
+                **q.to_dict(),
                 'answer': r['answer'],
                 'table': '',
                 'mode': r['mode'],
@@ -53,23 +75,26 @@ def run():
                 'latency_s': round(r['latency_ms'] / 1000, 2)
             })
 
-        else:
+        elif q['type'] == 'data':
             cop.last_intent = None
             r = cop.ask(q['question'])
 
             rows.append({
-    **q,
-    'answer': r['answer'],
-    'table': (
-        r['table'].to_csv(index=False)
-        if r.get('table') is not None
-        else ''
-    ),
-    'mode': r['mode'],
-    'sources': ';'.join(r['sources']),
-    'retrieval_hit': '',
-    'latency_s': round(r['latency_ms'] / 1000, 2)
-})
+                **q.to_dict(),
+                'answer': r['answer'],
+                'table': (
+                    r['table'].to_csv(index=False)
+                    if r.get('table') is not None
+                    else ''
+                ),
+                'mode': r['mode'],
+                'sources': ';'.join(r['sources']),
+                'retrieval_hit': '',
+                'latency_s': round(r['latency_ms'] / 1000, 2)
+            })
+
+        else:
+            raise ValueError(f"Unknown question type: {q['type']}")
 
         print(
             q['id'],
@@ -80,46 +105,59 @@ def run():
 
     df = pd.DataFrame(rows)
 
-    for c in ['correct', 'grounded', 'hallucinated']:
-        df[c] = ''
+    for col in ['correct', 'grounded', 'hallucinated']:
+        df[col] = ''
 
-    df.to_csv(RAW, index=False)
+    df.to_csv(output, index=False)
 
-    print(f"\nSaved {RAW}.")
-    print("Fill correct/grounded/hallucinated manually, then run: score")
+    print(f"\nSaved {output}.")
+    print("Manually grade correct, grounded and hallucinated columns.")
 
 
-def score():
-    df = pd.read_csv(RAW)
+def score(split):
+    path = FILES[split]
+    df = pd.read_csv(path)
 
-    graded = df.dropna(
-        subset=['correct', 'grounded', 'hallucinated']
-    )
+    grading_cols = ['correct', 'grounded', 'hallucinated']
+
+    for col in grading_cols:
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+
+    graded = df.dropna(subset=grading_cols)
+
+    if len(graded) == 0:
+        print("No graded questions found yet.")
+        return
 
     if len(graded) < len(df):
         print(
-            f"Warning: only {len(graded)} of {len(df)} rows graded."
+            f"Warning: only {len(graded)} of {len(df)} "
+            "questions have been graded."
         )
 
-    sop = df[
-        (df['type'] == 'sop')
-        & df['retrieval_hit'].notna()
-    ]
+    sop = df[df['type'] == 'sop'].copy()
+    sop['retrieval_hit'] = pd.to_numeric(
+        sop['retrieval_hit'], errors='coerce'
+    )
+    sop = sop.dropna(subset=['retrieval_hit'])
 
     metrics = {
         'Questions evaluated': len(graded),
         'Answer accuracy (%)':
-            graded['correct'].astype(float).mean() * 100,
+            graded['correct'].mean() * 100,
         'Groundedness (%)':
-            graded['grounded'].astype(float).mean() * 100,
+            graded['grounded'].mean() * 100,
         'Hallucination rate (%)':
-            graded['hallucinated'].astype(float).mean() * 100,
+            graded['hallucinated'].mean() * 100,
         'Retrieval relevance, SOP (%)':
-            sop['retrieval_hit'].astype(float).mean() * 100,
+            sop['retrieval_hit'].mean() * 100
+            if len(sop) else float('nan'),
         'Mean response time (s)':
-            df['latency_s'].mean(),
+            pd.to_numeric(df['latency_s'], errors='coerce').mean(),
         'Responses under 5 s (%)':
-            (df['latency_s'] < 5).mean() * 100,
+            (
+                pd.to_numeric(df['latency_s'], errors='coerce') < 5
+            ).mean() * 100
     }
 
     targets = {
@@ -130,6 +168,7 @@ def score():
         'Mean response time (s)': '< 5'
     }
 
+    print(f"\n{split.upper()} EVALUATION RESULTS")
     print(f"\n{'Metric':36s}{'Result':>10s}   Target")
 
     for key, value in metrics.items():
@@ -140,10 +179,18 @@ def score():
 
 
 if __name__ == "__main__":
-    commands = {'run': run, 'score': score}
+    commands = {
+        'run-dev': lambda: run('dev'),
+        'run-test': lambda: run('test'),
+        'score-dev': lambda: score('dev'),
+        'score-test': lambda: score('test')
+    }
 
     if len(sys.argv) != 2 or sys.argv[1] not in commands:
-        print("Usage: python src/ai/evaluate_genai.py [run|score]")
+        print(
+            "Usage: python src/ai/evaluate_genai.py "
+            "[run-dev|run-test|score-dev|score-test]"
+        )
         sys.exit(1)
 
     commands[sys.argv[1]]()

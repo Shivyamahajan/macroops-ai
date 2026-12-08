@@ -63,7 +63,7 @@ def render(store_id: str = None):
         st.markdown(q)
     with st.chat_message('assistant'):
         with st.spinner("Working..."):
-            r = st.session_state.copilot.ask(q)
+            r = st.session_state.copilot.ask(q, store_filter=store_id)
         st.markdown(r['answer'])
         if r['table'] is not None:
             st.dataframe(r['table'], use_container_width=True)

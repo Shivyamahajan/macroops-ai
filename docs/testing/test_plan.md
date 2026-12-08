@@ -79,3 +79,71 @@ This test plan covers functional and integration testing of the MacroOps AI plat
 - The automated API suite contains eight tests; additional coverage may be added later.
 - Some dashboard and data checks remain pending and are intentionally left blank in the results column.
 
+## 6. Week 9 GenAI Evaluation Results
+
+### 6.1 Evaluation Dataset
+
+The original 60-question evaluation dataset was divided into development and held-out test splits.
+
+| Category | Development | Held-out Test | Total |
+|---|---:|---:|---:|
+| SOP and procedural questions | 5 | 25 | 30 |
+| Operational data questions | 5 | 25 | 30 |
+| **Total** | **10** | **50** | **60** |
+
+All 10 development questions and all 50 held-out test questions were manually graded.
+
+### 6.2 Development Evaluation Results
+
+| Metric | Result | Target |
+|---|---:|---:|
+| Answer accuracy | 100% | >90% |
+| Groundedness | 100% | >95% |
+| Hallucination rate | 0% | <5% |
+| SOP retrieval relevance | 100% | >90% |
+| Mean response time | 4.1 seconds | <5 seconds |
+| Responses under 5 seconds | 70% | Informational |
+
+### 6.3 Held-out Test Evaluation Results
+
+| Metric | Result | Target | Status |
+|---|---:|---:|---|
+| Answer accuracy | 90% | >90% | Not met |
+| Groundedness | 92% | >95% | Not met |
+| Hallucination rate | 8% | <5% | Not met |
+| SOP retrieval relevance | 88% | >90% | Not met |
+| Mean response time | 4.5 seconds | <5 seconds | Met |
+| Responses under 5 seconds | 68% | Informational | — |
+
+### 6.4 Evaluation Observations
+
+The held-out evaluation identified the following areas for future improvement:
+
+- Some generated SOP responses contained malformed or repetitive content.
+- Some escalation responses did not identify the most appropriate authority clearly.
+- One missing-item procedure response omitted an important three-minute requirement.
+- One unrelated SOP response was generated instead of abstaining.
+- A customer wait-time question received a procedural response instead of a data-based answer.
+- Unsupported live operational information was handled through appropriate no-match responses.
+
+These observations are recorded for future development. The held-out test results were not used to tune or modify the system during this evaluation cycle.
+
+### 6.5 Evaluation Artifacts
+
+| Artifact | File |
+|---|---|
+| Evaluation questions | `tests/genai_eval_questions.csv` |
+| Development raw results | `reports/genai_eval_dev_raw.csv` |
+| Development graded backup | `reports/genai_eval_dev_graded_backup.csv` |
+| Held-out test raw results | `reports/genai_eval_test_raw.csv` |
+| Held-out test graded backup | `reports/genai_eval_test_graded_backup.csv` |
+| Evaluation harness | `src/ai/evaluate_genai.py` |
+
+### 6.6 Evaluation Limitations
+
+- The development split contains only 10 questions and the held-out test split contains 50 questions.
+- Manual grading involves evaluator judgment.
+- Independent second-reviewer validation and classmate user-acceptance testing remain pending.
+- Response times depend on local hardware and model availability.
+- The evaluation uses synthetic historical demonstration data, not live operational data.
+- Results should not be generalized to all operational queries without further testing.

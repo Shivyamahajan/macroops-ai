@@ -1,0 +1,80 @@
+id,type,question,expected_source,split,answer,table,mode,sources,retrieval_hit,latency_s,correct,grounded,hallucinated
+S01,sop,How should staff investigate an inventory mismatch greater than 10 units?,sop_inventory_discrepancy.txt,dev,"**Inventory Discrepancy Handling**
+1. Record the inventory discrepancy in the system.
+2. Place the affected SKU on hold.
+3. Notify the Shift Supervisor.
+4. Conduct a physical recount within 15 minutes.
+5. The Inventory Controller must verify and update the system stock after confirmation.
+6. Record the discrepancy, recount result, corrective action, and responsible person.
+
+**Escalation**
+- If the negative stock variance exceeds 10 units, escalate to the Store Manager within 30 minutes.
+- Do not resume picking until the stock discrepancy has been reviewed and the SKU is cleared.
+
+**Expected Outcome:** Accurate inventory records and prevention of incorrect order fulfilment.",,generated,escalation_matrix.txt;sop_damaged_items.txt;sop_inventory_discrepancy.txt,1.0,16.83,1.0,1.0,0.0
+S05,sop,What is the escalation process when an order waits too long for rider assignment?,sop_rider_delay_shortage.txt,dev,"**SOP-DEL-006: Rider Delay and Shortage Management**
+
+**Purpose:** Define the procedure for handling delays caused by unavailable delivery riders.
+
+**Risk Identification**
+- A rider assignment delay exceeding 15 minutes triggers an exception.
+
+**Procedure**
+1. The Delivery Operations team checks the availability of delivery riders.
+2. Identify idle riders in nearby locations and request an assignment.
+3. If no rider is available within 5 minutes, manually assign an available rider where possible.
+4. Review rider availability before peak periods:
+   - Lunch peak: 12:00 PM–2:00 PM.
+   - Evening peak: 6:00 PM–10:00 PM.
+5. Record the assignment delay and corrective action.
+
+**Escalation**
+- If the average rider assignment delay exceeds 12 minutes for one hour, escalate the issue to the Regional Manager.
+- Repeated rider shortages should be reviewed for staffing and capacity planning.
+
+**Expected Outcome:** Faster rider assignment, improved delivery coordination, and reduced order delays.
+
+**Relevant Escalation Path**
+Delivery Operations Team → Operations Manager → Regional Manager.
+
+**Escalation requirements:** Every escalation must include the issue type and severity, affected order, SKU, or store, date and time identified, actions already taken, reason for escalation, and responsible person or team.",,rule_based,escalation_matrix.txt;sop_rider_delay_shortage.txt,1.0,0.32,1.0,1.0,0.0
+S09,sop,What is the refund policy for deliveries to Mars?,NONE,dev,No matching procedure found in the SOPs.,,no_match,,1.0,0.03,1.0,1.0,0.0
+S18,sop,"How is the on-time delivery rate defined, and what target should operations aim for?",kpi_definitions.txt,dev,The on-time delivery rate is defined as the percentage of orders delivered within the promised SLA. The target for this metric is above 95%.,,generated,kpi_definitions.txt;sop_rider_delay_shortage.txt,1.0,7.28,1.0,1.0,0.0
+S19,sop,What should the team do when more than five orders at one store are simultaneously at high risk?,sop_sla_breach_escalation.txt,dev,"**Action Steps:**
+1. Notify the Operations Manager immediately.
+2. Gather the following information:
+   - Order count
+   - Store name
+   - Suspected cause of the high risk
+   - Action taken
+3. Document the incident in the system.
+4. Follow up with the Operations Manager to discuss the situation and potential solutions.
+
+**Escalation Path:**
+- Operations Manager → Regional Manager
+
+**Escalation Reporting:**
+- Include the issue type, severity, affected order count, store name, suspected cause, and action taken.
+- Document the escalation and follow-up actions.
+
+**Expected Outcome:**
+- Earlier intervention
+- Better coordination
+- Reduced delivery delays",,generated,escalation_matrix.txt;sop_missing_items.txt;sop_sla_breach_escalation.txt,1.0,15.1,1.0,1.0,0.0
+D01,data,What percentage of all orders experienced an SLA breach?,,dev,"SLA breach rate across all stores: 89.7% (89,674 of 100,000 orders).",,data,orders.csv (sla_breached),,1.36,1.0,1.0,0.0
+D02,data,Rank the five stores with the highest SLA breach rates.,,dev,The 5 stores with the highest SLA breach rate are shown below. Worst: ST012 at 92.9%.,"store_id,orders,breach_rate
+ST012,985,92.9
+ST080,977,92.6
+ST042,972,92.4
+ST024,989,92.4
+ST045,989,92.2
+",data,orders.csv (sla_breached by store),,0.24,1.0,1.0,0.0
+D03,data,List the five pickers with the longest average picking times.,,dev,The 5 slowest pickers by average pick time (minimum 10 orders) are shown below.,"picker_id,orders,avg_pick_min
+PICK01192,10,16.8
+PICK00505,13,16.0
+PICK00208,20,16.0
+PICK00887,13,15.9
+PICK00583,22,15.8
+",data,picking.csv (pick_duration_minutes),,0.05,1.0,1.0,0.0
+D04,data,How many minutes does picking take on average?,,dev,"Average pick duration: 13.0 minutes; 6.2% of picks exceed 20 minutes (1,547 of 25,000 picks).",,data,picking.csv (pick_duration_minutes),,0.0,1.0,1.0,0.0
+D30,data,What will tomorrow's weather be in Amritsar?,,dev,"No matching procedure found in the SOPs. I can answer questions about SLA breach rate, worst stores, slow pickers, picking time, rider assignment delay, stockouts, inventory accuracy, overloaded stores, exceptions, and at-risk orders, or look up an SOP.",,no_answer,,,0.05,1.0,1.0,0.0
