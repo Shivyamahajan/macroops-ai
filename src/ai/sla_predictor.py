@@ -1,6 +1,6 @@
-
+﻿
 """
-SLA Predictor — scoring + per-order explanations — MacroOps AI
+SLA Predictor â€” scoring + per-order explanations â€” MacroOps AI
 Author: Shivya | October 2026
 """
 
@@ -14,13 +14,13 @@ import shap
 
 
 LABELS = {
-    "picking_pick_duration_minutes": ("Picking time", "min"),
-    "delivery_assignment_delay_minutes": ("Rider assignment delay", "min"),
-    "delivery_distance_km": ("Delivery distance", "km"),
+    "pick_duration_minutes": ("Picking time", "min"),
+    "assignment_delay_minutes": ("Rider assignment delay", "min"),
+    "distance_km": ("Delivery distance", "km"),
     "picking_items_missing": ("Missing items", ""),
     "picking_items_picked": ("Items picked", ""),
     "item_count": ("Items in order", ""),
-    "order_value": ("Order value", "₹"),
+    "order_value": ("Order value", "â‚¹"),
     "order_hour": ("Order hour", "h"),
     "order_day": ("Day of week", ""),
     "is_peak_hour": ("Peak-hour order", ""),
@@ -28,11 +28,11 @@ LABELS = {
 }
 
 ACTIONS = {
-    "picking_pick_duration_minutes":
+    "pick_duration_minutes":
         "Check shelf locations or consider adding another picker.",
-    "delivery_assignment_delay_minutes":
+    "assignment_delay_minutes":
         "Reallocate a nearby available rider.",
-    "delivery_distance_km":
+    "distance_km":
         "Review dispatch priority for this longer-distance order.",
     "picking_items_missing":
         "Confirm substitutions with the customer promptly.",
@@ -177,3 +177,4 @@ class SLAPredictor:
             })
 
         return results
+

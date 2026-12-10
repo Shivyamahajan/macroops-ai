@@ -1,6 +1,6 @@
-
+﻿
 """
-Page 4: SLA Risk Monitor — MacroOps AI
+Page 4: SLA Risk Monitor â€” MacroOps AI
 Author: Shivya | October 2026
 
 Scores held-out test-period orders to demonstrate how SLA risk
@@ -60,7 +60,7 @@ def get_background(max_rows=500):
 
 def render(store_id: str = None):
     st.markdown(
-        '<div class="main-header">🔮 SLA Risk Monitor</div>',
+        '<div class="main-header">ðŸ”® SLA Risk Monitor</div>',
         unsafe_allow_html=True
     )
     st.markdown(
@@ -107,27 +107,27 @@ def render(store_id: str = None):
         return
 
     # Summary metrics
-    st.markdown("### 📊 Risk Summary")
+    st.markdown("### ðŸ“Š Risk Summary")
 
     c1, c2, c3, c4 = st.columns(4)
 
     c1.metric("Orders scored", f"{len(scored):,}")
     c2.metric(
-        "🔴 High risk",
+        "ðŸ”´ High risk",
         int((scored["risk_tier"] == "High").sum())
     )
     c3.metric(
-        "🟡 Medium risk",
+        "ðŸŸ¡ Medium risk",
         int((scored["risk_tier"] == "Medium").sum())
     )
     c4.metric(
-        "🟢 Low risk",
+        "ðŸŸ¢ Low risk",
         int((scored["risk_tier"] == "Low").sum())
     )
 
     st.caption(
         f"Historical test period: "
-        f"{scored['order_time'].min():%d %b %Y} – "
+        f"{scored['order_time'].min():%d %b %Y} â€“ "
         f"{scored['order_time'].max():%d %b %Y}"
     )
 
@@ -184,7 +184,7 @@ def render(store_id: str = None):
         st.plotly_chart(fig2, use_container_width=True)
 
     # Highest-risk orders
-    st.markdown("### 🚨 Highest-Risk Orders")
+    st.markdown("### ðŸš¨ Highest-Risk Orders")
 
     selected_tiers = st.multiselect(
         "Filter by risk tier",
@@ -207,9 +207,9 @@ def render(store_id: str = None):
         "store_id",
         "risk_probability",
         "risk_tier",
-        "picking_pick_duration_minutes",
-        "delivery_assignment_delay_minutes",
-        "delivery_distance_km",
+        "pick_duration_minutes",
+        "assignment_delay_minutes",
+        "distance_km",
     ]
 
     display_names = {
@@ -217,9 +217,9 @@ def render(store_id: str = None):
         "store_id": "Store",
         "risk_probability": "Breach Probability",
         "risk_tier": "Risk Tier",
-        "picking_pick_duration_minutes": "Picking Time (min)",
-        "delivery_assignment_delay_minutes": "Assignment Delay (min)",
-        "delivery_distance_km": "Distance (km)",
+        "pick_duration_minutes": "Picking Time (min)",
+        "assignment_delay_minutes": "Assignment Delay (min)",
+        "distance_km": "Distance (km)",
     }
 
     st.dataframe(
@@ -232,7 +232,7 @@ def render(store_id: str = None):
     )
 
     # Individual order explanation
-    st.markdown("### 🔍 Why Is This Order at Risk?")
+    st.markdown("### ðŸ” Why Is This Order at Risk?")
 
     chosen = st.selectbox(
         "Select an order to investigate",
@@ -265,7 +265,7 @@ def render(store_id: str = None):
     st.markdown("**Top contributing factors**")
 
     for factor in factors:
-        icon = "🔺" if factor["shap"] > 0 else "🔻"
+        icon = "ðŸ”º" if factor["shap"] > 0 else "ðŸ”»"
         st.markdown(f"{icon} {factor['text']}")
 
     actions = [

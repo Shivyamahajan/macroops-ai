@@ -8,7 +8,7 @@ sys.path.insert(0, ".")
 from src.analytics.load_data import load_all
 
 
-OUTPUT_PATH = "data/processed/master_operational_all_tables.csv"
+OUTPUT_PATH = "data/processed/master_operational.csv"
 
 
 def aggregate_inventory_to_store(inventory):

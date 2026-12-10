@@ -8,7 +8,7 @@ from src.analytics.load_data import load_all, load_master
 from src.analytics.kpi_calculator import calculate_all_kpis
 from pydantic import BaseModel, Field
 from src.ai.copilot import OperationsCopilot
-from src.ai.rag_pipeline import SOPAssistant
+from src.ai.sop_factory import create_sop_assistant
 
 app = FastAPI(
     title="MacroOps AI API",
@@ -30,7 +30,7 @@ class CopilotRequest(BaseModel):
 @lru_cache(maxsize=1)
 def sop():
     try:
-        return SOPAssistant()
+        return create_sop_assistant()
     except Exception:
         return None
 

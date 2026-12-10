@@ -117,9 +117,30 @@ def low_inventory_stores(n=5, **_):
            .sort_values().head(n).reset_index()
            .rename(columns={'inventory_accuracy_pct': 'avg_accuracy_pct'}))
     return _res(f"The {n} stores with the lowest average inventory accuracy "
+
                 f"are shown below. Lowest: {t.iloc[0]['store_id']} at "
                 f"{t.iloc[0]['avg_accuracy_pct']}%.",
                 t, 'inventory.csv (inventory_accuracy_pct)')
+
+def inventory_accuracy(store=None, **_):
+    i = data()['inventory']
+
+    if store:
+        i = i[i['store_id'] == store]
+
+    accuracy = i['inventory_accuracy_pct'].dropna()
+
+    if accuracy.empty:
+        return _res("No inventory accuracy records found for the requested scope.")
+
+    avg = accuracy.mean()
+    count = len(accuracy)
+
+    return _res(
+        f"Average inventory accuracy: {avg:.2f}% "
+        f"across {count:,} inventory records.",
+        source='inventory.csv (inventory_accuracy_pct)'
+    )
 
 def high_risk_order_count(**_):
     try:

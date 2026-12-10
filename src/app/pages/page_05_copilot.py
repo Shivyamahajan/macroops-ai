@@ -6,12 +6,8 @@ sys.path.append('.')
 
 @st.cache_resource
 def get_sop():
-    try:
-        from src.ai.rag_pipeline import SOPAssistant
-        return SOPAssistant()
-    except Exception:
-        return None
-
+    from src.ai.sop_factory import create_sop_assistant
+    return create_sop_assistant()
 
 def render(store_id: str = None):
     st.markdown('<div class="main-header">🤖 AI Operations Copilot</div>',

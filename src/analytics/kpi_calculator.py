@@ -1,4 +1,4 @@
-
+﻿
 import sys
 import pandas as pd
 
@@ -136,13 +136,13 @@ def calculate_all_kpis(data, master, store_id=None):
 
     pick_durations = get_master_column(
         master,
-        "picking_pick_duration_minutes",
+        "pick_duration_minutes",
         "pick_duration_minutes",
     ).dropna()
 
     assignment_delays = get_master_column(
         master,
-        "delivery_assignment_delay_minutes",
+        "assignment_delay_minutes",
         "assignment_delay_minutes",
     ).dropna()
 
@@ -292,3 +292,4 @@ if __name__ == "__main__":
         store_id=selected_store,
     )
     print_kpis(results)
+

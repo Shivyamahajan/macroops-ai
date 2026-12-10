@@ -1,4 +1,4 @@
-
+﻿
 """
 Leakage-safe feature engineering for MacroOps AI SLA risk prediction.
 Prediction point: after picking and rider assignment, before delivery.
@@ -16,11 +16,11 @@ FEATURES = [
     "order_day",
     "is_peak_hour",
     "sla_window_minutes",
-    "picking_pick_duration_minutes",
+    "pick_duration_minutes",
     "picking_items_picked",
     "picking_items_missing",
-    "delivery_assignment_delay_minutes",
-    "delivery_distance_km",
+    "assignment_delay_minutes",
+    "distance_km",
 ]
 
 # Outcome fields must never be model inputs.
@@ -33,9 +33,9 @@ LEAKY = [
 ]
 
 REQUIRED_PROCESS_FIELDS = [
-    "picking_pick_duration_minutes",
-    "delivery_assignment_delay_minutes",
-    "delivery_distance_km",
+    "pick_duration_minutes",
+    "assignment_delay_minutes",
+    "distance_km",
 ]
 
 
@@ -66,7 +66,7 @@ def build_ml_table(master: pd.DataFrame):
     missing_features = [col for col in FEATURES if col not in df.columns]
 
     if missing_features:
-        print("Warning — unavailable features excluded:", missing_features)
+        print("Warning â€” unavailable features excluded:", missing_features)
 
     overlap = set(available) & set(LEAKY)
     assert not overlap, f"Potential leakage detected: {overlap}"
@@ -125,3 +125,4 @@ if __name__ == "__main__":
         f"Test period: {test_df['order_time'].min()} "
         f"to {test_df['order_time'].max()}"
     )
+

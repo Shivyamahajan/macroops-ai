@@ -101,10 +101,8 @@ def load_master() -> pd.DataFrame:
     master_path = "data/processed/master_operational.csv"
 
     if not os.path.exists(master_path):
-        raise FileNotFoundError(
-            "Master dataset not found.\n"
-            "Run: python src/analytics/create_master_dataset.py"
-        )
+        from src.analytics.create_master_dataset import build_master_dataset
+        return build_master_dataset()
 
     df = pd.read_csv(
         master_path,
