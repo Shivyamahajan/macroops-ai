@@ -1,0 +1,5 @@
+Metric,Baseline_Value,Assumed_Improvement,Scenario_Value,Unit,Assumption,Evidence_Type
+SLA breach rate,89.67,5,84.67,%,Illustrative 5 percentage-point reduction,Illustrative scenario - not measured
+Average picking time,13.03,10,11.727,minutes,Illustrative 10% reduction,Illustrative scenario - not measured
+Inventory accuracy,89.42,2,91.42,%,Illustrative 2 percentage-point improvement,Illustrative scenario - not measured
+Missing item order rate,11.68,10,10.512,%,Illustrative 10% reduction,Illustrative scenario - not measured

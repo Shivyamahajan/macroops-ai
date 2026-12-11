@@ -1,0 +1,10 @@
+Metric,Baseline_Value,Unit
+Total orders,100000.0,orders
+SLA breach rate,89.67,%
+Late delivery rate,89.68,% of delivered orders
+Average picking time,13.03,minutes
+Inventory accuracy,89.42,%
+Missing item order rate,11.68,%
+Task completion rate,88.93,%
+Cancellation rate,1.8,%
+Total exceptions,16424.0,exceptions
