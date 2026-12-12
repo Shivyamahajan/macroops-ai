@@ -1,5 +1,10 @@
 
 import streamlit as st
+import sys
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT_DIR))
 import pandas as pd
 import matplotlib.pyplot as plt
 
