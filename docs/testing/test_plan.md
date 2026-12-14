@@ -65,10 +65,9 @@ This test plan covers functional and integration testing of the MacroOps AI plat
 
 ### Evaluation responsibilities
 
-- Primary grading: Project researcher (manual review of all 60 answers).
-- Independent review: A second reviewer will assess a sample of 10 answers.
-- User acceptance testing: 2–3 classmates will rate five representative answers each.
-- Satisfaction scores will be collected using a 1–5 rating scale.
+- User acceptance testing: Informal testing completed on 8 December 2026 with two participants. 
+- Both completed all four predefined scenarios. 
+- No formal satisfaction questionnaire was conducted.
 
 ## 5. Known Testing Limitations
 
@@ -78,6 +77,7 @@ This test plan covers functional and integration testing of the MacroOps AI plat
 - The API does not currently implement authentication.
 - The automated API suite contains eight tests; additional coverage may be added later.
 - Some dashboard and data checks remain pending and are intentionally left blank in the results column.
+- Informal UAT was completed with two participants; formal business approval and independent second-reviewer validation remain pending.
 
 ## 6. Week 9 GenAI Evaluation Results
 
@@ -143,7 +143,7 @@ These observations are recorded for future development. The held-out test result
 
 - The development split contains only 10 questions and the held-out test split contains 50 questions.
 - Manual grading involves evaluator judgment.
-- Independent second-reviewer validation and classmate user-acceptance testing remain pending.
+- Independent second-reviewer validation remains pending. Informal user acceptance testing was completed separately with two participants on 8 December 2026.
 - Response times depend on local hardware and model availability.
 - The evaluation uses synthetic historical demonstration data, not live operational data.
 - Results should not be generalized to all operational queries without further testing.

@@ -32,10 +32,11 @@
 
 - All operational data is synthetic and historical.
 - SLA risk predictions are based on a historical held-out test period and are not live predictions.
-- Some Copilot intent-routing and SOP response-quality issues remain open.
+- Some previously identified Copilot intent-routing and SOP response-quality defects remain open.
 - Held-out GenAI evaluation achieved 90% answer accuracy, 92% groundedness, 8% hallucination rate, and 88% SOP retrieval relevance.
 - Live rider availability, customer satisfaction scores, and historical sales trends are not available in the current dataset.
-- Independent second-reviewer validation and classmate user-acceptance testing remain pending.
+- Independent second-reviewer validation has not been completed.
+- Informal UAT was completed on 8 December 2026 with two participants. All four scenarios passed after the identified SLA Risk Monitor and SOP Assistant issues were fixed and retested successfully. No formal business sign-off was obtained.
 
 ## Summary
 
@@ -46,3 +47,7 @@ Week 9 GenAI evaluation was completed using 10 development questions and 50 held
 The evaluation identified additional response-quality and intent-routing defects for future correction. These findings were documented without modifying the system based on held-out test results.
 
 **Overall Status:** Integration testing and GenAI evaluation completed; outstanding defects documented for future resolution.
+
+### User Acceptance Testing — 8 December 2026
+
+Informal UAT was completed with two participants. Both participants completed all four predefined scenarios. Issues encountered in the SLA Risk Monitor and SOP Assistant were corrected and successfully retested by both participants. All four scenarios passed after the fixes. No formal business sign-off was obtained.
