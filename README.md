@@ -174,6 +174,18 @@ streamlit run src/app/app.py
 
 Some local GenAI functionality may require Ollama and the configured language model.
 
+Run the FastAPI backend (in a separate terminal):
+
+```powershell
+uvicorn src.api.main:app --reload
+```
+
+Open the API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
 ## Documentation and Reports
 
 - `docs/technical/` — Technical documentation and analysis.
