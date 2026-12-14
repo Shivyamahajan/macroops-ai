@@ -109,7 +109,7 @@ Refer to `docs/technical/api_documentation.md` for details.
 
 The project includes operational baseline analysis and illustrative improvement scenarios.
 
-No measured productivity gains or time savings are claimed. Participant-based user acceptance and timing studies remain pending.
+No measured productivity gains or time savings are claimed. Informal user acceptance testing was completed with two participants on 8 December 2026. No formal business sign-off or timing study was conducted.
 
 See `reports/business_impact.md`.
 
